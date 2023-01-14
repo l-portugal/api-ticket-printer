@@ -28,7 +28,8 @@ module.exports = printTicket = async (ticketData) => {
         importeIva5,
         importeIva25,
         importeNeto,
-        importeNetoTotal
+        importeNetoTotal,
+        numero_orden
     } = ticketData;
 
     printer.alignCenter();
@@ -76,12 +77,19 @@ module.exports = printTicket = async (ticketData) => {
         printer.println(cliente.domicilio.toUpperCase());
     }
 
-    // ####  Items de comprobante ####
     printer.newLine();
+
+    // ### Nro de orden / pedido
+    if (numero_orden) {
+        printer.drawLine();
+        printer.alignCenter();
+        printer.println('Orden # ' + numero_orden);
+    }
+
+    // ####  Items de comprobante ####
     printer.drawLine();
     printer.alignLeft();
-    printer.println('Cant./Precio Unit.');
-    printer.leftRight('Descripcion (%IVA) [%BI]', 'IMPORTE');
+    printer.println('Cant.| Descripcion | (%IVA) [%BI] | IMPORTE');
     printer.drawLine();
 
     //Comprobantes B
@@ -132,6 +140,7 @@ module.exports = printTicket = async (ticketData) => {
 
     // #### Codigo QR AFIP ####
     printer.newLine();
+    printer.alignCenter();
     if (qr) {
         printer.printQR(qr);
     } else {
@@ -146,9 +155,15 @@ module.exports = printTicket = async (ticketData) => {
         { text: 'Vto CAE ' + vencimiento_cae, align: 'RIGHT', width: 0.5 },
     ]);
 
+    // #### Branding
+    printer.newLine();
+    printer.alignCenter();
+    printer.println('Nubecenter V: 1.0');
+
     // #### FIN REIMPRESION ####
     printer.newLine();
     if (reimpresion) {
+        printer.alignCenter();
         printer.bold(true);
         printer.println('FIN REIMPRESION');
         printer.bold(false);
