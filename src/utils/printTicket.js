@@ -71,8 +71,8 @@ module.exports = printTicket = async (ticketData) => {
     printer.newLine();
     printer.alignLeft();
     printer.println(cliente.nombre.toUpperCase());
-    if (cliente.tipoDocumentoId !== 99) {
-        printer.println(`${cliente.tipoDocumento} Nro.: ${cliente.documentoNro}`);
+    if (cliente.nombre.toUpperCase() !== 'CONSUMIDOR FINAL') {
+        if (cliente.documentoNro > 0) printer.println(`${cliente.tipoDocumento} Nro.: ${cliente.documentoNro}`);
         printer.println(cliente.responsabilidadIVA.toUpperCase());
         printer.println(cliente.domicilio.toUpperCase());
     }
