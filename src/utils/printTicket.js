@@ -1,4 +1,5 @@
 const printer = require('../config/printer.config');
+
 const generateVoucherQr = require('../utils/qr');
 
 module.exports = printTicket = async (ticketData) => {
@@ -52,33 +53,46 @@ module.exports = printTicket = async (ticketData) => {
     printer.println('Inicio de Actividades: ' + inicioActividades);
     printer.println(responsabilidad);
 
-    // #### Datos Comprobante ####
-    printer.newLine();
-    // Comprobantes A
-    if (comprobanteTipo === 1 || comprobanteTipo === 2 || comprobanteTipo === 3) printer.drawLine();
-    printer.alignCenter();
-    printer.println(`Cod. ${String(comprobanteTipo).padStart(3, 0)} - ${comprobanteDesc}`);
-    printer.println(`P.V. Nro. ${String(puntoVenta).padStart(5, 0)} - Nro. ${String(comprobanteNumero).padStart(8, 0)}`);
-    printer.newLine();
-    printer.tableCustom([
-        { text: 'Fecha ' + fecha, align: 'LEFT', width: 0.5 },
-        { text: 'Hora ' + hora, align: 'RIGHT', width: 0.5 },
-    ]);
-    // Comprobantes A
-    if (comprobanteTipo === 1 || comprobanteTipo === 2 || comprobanteTipo === 3) printer.drawLine();
+    if(cae !== 'x'){
+        // #### Datos Comprobante ####
+        printer.newLine();
+        // Comprobantes A
+        // if (comprobanteTipo === 1 || comprobanteTipo === 2 || comprobanteTipo === 3) 
+        printer.drawLine();
+        printer.alignCenter();
+        printer.println(`Cod. ${String(comprobanteTipo).padStart(3, 0)} - ${comprobanteDesc}`);
+        printer.println(`P.V. Nro. ${String(puntoVenta).padStart(5, 0)} - Nro. ${String(comprobanteNumero).padStart(8, 0)}`);
+        printer.newLine();
+        printer.tableCustom([
+            { text: 'Fecha ' + fecha, align: 'LEFT', width: 0.5 },
+            { text: 'Hora ' + hora, align: 'RIGHT', width: 0.5 },
+        ]);
+        // Comprobantes A
+        // if (comprobanteTipo === 1 || comprobanteTipo === 2 || comprobanteTipo === 3) printer.drawLine();
+        printer.drawLine();
+        // #### Datos Cliente ####
+        printer.newLine();
+        printer.alignLeft();
+        printer.println(cliente.nombre.toUpperCase());
+        if (cliente.nombre.toUpperCase() !== 'CONSUMIDOR FINAL') {
+            if (cliente.documentoNro > 0) printer.println(`${cliente.tipoDocumento} Nro.: ${cliente.documentoNro}`);
+            printer.println(cliente.responsabilidadIVA.toUpperCase());
+            printer.println(cliente.domicilio.toUpperCase());
+        }
 
-    // #### Datos Cliente ####
-    printer.newLine();
-    printer.alignLeft();
-    printer.println(cliente.nombre.toUpperCase());
-    if (cliente.nombre.toUpperCase() !== 'CONSUMIDOR FINAL') {
-        if (cliente.documentoNro > 0) printer.println(`${cliente.tipoDocumento} Nro.: ${cliente.documentoNro}`);
-        printer.println(cliente.responsabilidadIVA.toUpperCase());
-        printer.println(cliente.domicilio.toUpperCase());
+        printer.newLine();
+    }else{
+        // #### Datos Comprobante ####
+        printer.newLine();
+        printer.drawLine();
+        printer.alignCenter();
+        printer.println(`P.V. Nro. 00000 - Nro. 00000000`);
+        printer.newLine();
+        printer.tableCustom([
+            { text: 'Fecha ' + fecha, align: 'LEFT', width: 0.5 },
+            { text: 'Hora ' + hora, align: 'RIGHT', width: 0.5 },
+        ]);
     }
-
-    printer.newLine();
-
     // ### Nro de orden / pedido
     if (numero_orden) {
         printer.drawLine();
@@ -100,6 +114,16 @@ module.exports = printTicket = async (ticketData) => {
                 { text: item.desc.substring(0, 20), align: "LEFT", width: 0.7 },
                 { text: item.precioFinal, align: "CENTER", width: 0.20 },
             ]);
+            if(item.variaciones.length > 0){
+                item.variaciones.map((item)=>{
+                    printer.tableCustom([
+                        { text: ' >', align: "LEFT", width: 0.10 },
+                        { text: item.desc.substring(0, 50), align: "LEFT", width: 0.7 },
+                    ]);
+                });
+                printer.newLine()
+            }
+        
         })
     }
 
@@ -112,6 +136,16 @@ module.exports = printTicket = async (ticketData) => {
                 { text: `(${item.ivaValor})`, align: "LEFT", width: 0.2 },
                 { text: item.precioNeto, align: "LEFT", width: 0.2 },
             ]);
+            if(item.variaciones.length > 0){
+                item.variaciones.map((item)=>{
+                    printer.tableCustom([
+                        { text: ' >', align: "LEFT", width: 0.10 },
+                        { text: item.desc.substring(0, 50), align: "LEFT", width: 0.7 },
+                    ]);
+                });
+                printer.newLine()
+            }
+        
         })
 
         //Total NETO
@@ -148,17 +182,20 @@ module.exports = printTicket = async (ticketData) => {
         printer.printQR(qrCode);
     }
 
+    if(cae !== 'x'){
     // #### CAE / Vto ####
     printer.newLine();
     printer.tableCustom([
         { text: 'CAE ' + cae, align: 'LEFT', width: 0.5 },
         { text: 'Vto CAE ' + vencimiento_cae, align: 'RIGHT', width: 0.5 },
     ]);
-
-    // #### Branding
-    printer.newLine();
-    printer.alignCenter();
-    printer.println('Nubecenter V: 1.0');
+    }
+    if(cae !== 'x'){
+        // #### Branding
+        printer.newLine();
+        printer.alignCenter();
+        printer.println('Nubecenter V: 1.0');
+    }
 
     // #### FIN REIMPRESION ####
     printer.newLine();
