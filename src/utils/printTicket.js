@@ -30,7 +30,8 @@ module.exports = printTicket = async (ticketData) => {
         importeIva25,
         importeNeto,
         importeNetoTotal,
-        numero_orden
+        numero_orden,
+        medioPago,
     } = ticketData;
 
     printer.alignCenter();
@@ -171,6 +172,13 @@ module.exports = printTicket = async (ticketData) => {
     ]);
     printer.bold(false);
     printer.setTextNormal();
+
+    // #### Forma de Pago ####
+    if(medioPago){
+        printer.newLine();
+        printer.alignCenter();
+        printer.println('Forma de Pago: ' + medioPago)
+    }
 
     // #### Codigo QR AFIP ####
     printer.newLine();
