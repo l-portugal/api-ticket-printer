@@ -9,7 +9,7 @@ let printer = new ThermalPrinter({
         ? 'printer:' + process.env.PRINTER_NAME
         : 'tcp://' + process.env.PRINTER_IP,
     driver: process.env.PRINTER_NAME ? require('printer') : '',
-    characterSet: 'SLOVENIA', // Printer character set - default: SLOVENIA
+    //characterSet: 'SLOVENIA', // Printer character set - default: SLOVENIA
     removeSpecialCharacters: true, // Removes special characters - default: false
     lineCharacter: "=", // Set character for lines - default: "-"
     options: { // Additional options
