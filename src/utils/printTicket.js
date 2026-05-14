@@ -108,7 +108,7 @@ module.exports = printTicket = async (ticketData) => {
     printer.drawLine();
 
     //Comprobantes B
-    if (comprobanteTipo === 6 || comprobanteTipo === 7 || comprobanteTipo === 8) {
+    if (comprobanteTipo === 6 || comprobanteTipo === 7 || comprobanteTipo === 8 || comprobanteTipo === 11 || comprobanteTipo === 12 || comprobanteTipo === 13) {
         items.map((item) => {
             printer.tableCustom([
                 { text: item.cant, align: "LEFT", width: 0.10 },
