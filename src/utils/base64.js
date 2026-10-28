@@ -1,6 +1,6 @@
 const base64Decode = (data) => {
     let buff = new Buffer.from(data, 'base64');
-    let decoded = buff.toString('ascii');
+    let decoded = buff.toString('utf8');
     return decoded;
 }
 
